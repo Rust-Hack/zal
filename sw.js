@@ -1,26 +1,51 @@
-/* Сервис-воркер: кладёт файлы приложения в память телефона, чтобы всё работало без интернета.
-   Скрипт Telegram (telegram.org) сюда не кладём: он чужой, всегда берётся из сети, а без неё приложение работает как обычный сайт.
-   Меняешь файлы приложения - увеличь номер в CACHE. */
-var CACHE = 'zal-v7';
-var FILES = ['./', 'index.html', 'styles.css', 'data.js', 'logic.js', 'i18n.js', 'tg.js', 'app.js', 'manifest.webmanifest',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
+/* Сервис-воркер «Зала»: кладёт собранные файлы в память телефона, чтобы всё открывалось без интернета.
+   Лежит по тому же адресу, что у старой версии (/zal/sw.js): когда сайт переключат на новую версию, браузер сам заменит старый воркер,
+   а при активации удалятся старые кэши zal-v*.
+   Сборка (vite.config.ts) подставляет сюда имя кэша и список файлов; имя кэша зависит от содержимого файлов, так что при любой
+   правке кэш новый. Скрипт Telegram (чужой адрес) сюда не кладём: он всегда берётся из сети. */
+var CACHE = 'zal-v8-f631092cc4';
+var FILES = ["./","assets/index-De8WG7LT.js","assets/index-DkFWCeAU.css","assets/oswald-cyrillic-600-normal-OIkAk3Qq.woff2","assets/oswald-latin-600-normal-plFmSr5g.woff2","icons/apple-touch-icon.png","icons/favicon.svg","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","index.html","manifest.webmanifest"];
+var SCOPE = self.registration.scope;
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return c.addAll(FILES.map(function (f) { return new Request(new URL(f, SCOPE).href, { cache: 'reload' }); }));
+  }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
-    return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(ks.filter(function (k) { return k !== CACHE && /^zal-v/.test(k); }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
-// Сначала из памяти, в фоне обновляем из сети
+function fromCache(req) {
+  return caches.open(CACHE).then(function (c) {
+    return c.match(req, { ignoreSearch: true, ignoreVary: true }).then(function (hit) { return hit || (req.mode === 'navigate' ? c.match(SCOPE) : undefined); });
+  });
+}
 self.addEventListener('fetch', function (e) {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
-    var net = fetch(e.request).then(function (r) {
-      if (r && r.ok) { var copy = r.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, copy); }); }
+  var req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (req.mode === 'navigate') {
+    // страница: сначала сеть (свежая версия), но не дольше 4 секунд и не без интернета: тогда из памяти
+    e.respondWith(new Promise(function (resolve) {
+      var done = false;
+      function useCache() { fromCache(req).then(function (hit) { if (!done) { done = true; resolve(hit || fetch(req)); } }); }
+      var timer = setTimeout(useCache, 4000);
+      fetch(req).then(function (r) {
+        clearTimeout(timer);
+        if (done) return;
+        done = true; resolve(r);
+        if (r && r.ok) { var copy = r.clone(); caches.open(CACHE).then(function (c) { c.put(SCOPE, copy); }); }
+      }).catch(function () { clearTimeout(timer); useCache(); });
+    }));
+    return;
+  }
+  // файлы с хешем в имени, значки и картинки тренера (coach/, в список не входят):  сначала память, чего нет, берём из сети и запоминаем
+  e.respondWith(fromCache(req).then(function (hit) {
+    if (hit) return hit;
+    return fetch(req).then(function (r) {
+      if (r && r.ok) { var copy = r.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
       return r;
-    }).catch(function () { return hit; });
-    return hit || net;
+    });
   }));
 });

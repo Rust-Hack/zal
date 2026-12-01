@@ -1,13 +1,13 @@
 {
-  "name": "Зал: дневник тренировок",
-  "short_name": "Зал",
-  "description": "Дневник тренировок для зала. Бесплатно, без аккаунта, работает без интернета.",
+  "name": "ZAL: дневник тренировок",
+  "short_name": "ZAL",
+  "description": "ZAL: дневник тренировок для зала. Бесплатно, без аккаунта, работает без интернета.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0e1013",
-  "theme_color": "#0e1013",
+  "background_color": "#0a0a0c",
+  "theme_color": "#0A0A0C",
   "lang": "ru",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
