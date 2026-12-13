@@ -3,8 +3,8 @@
    а при активации удалятся старые кэши zal-v*.
    Сборка (vite.config.ts) подставляет сюда имя кэша и список файлов; имя кэша зависит от содержимого файлов, так что при любой
    правке кэш новый. Скрипт Telegram (чужой адрес) сюда не кладём: он всегда берётся из сети. */
-var CACHE = 'zal-v8-2b83c5b471';
-var FILES = ["./","assets/index-DNzqBWbz.js","assets/index-DV1ReK-f.css","assets/oswald-cyrillic-600-normal-OIkAk3Qq.woff2","assets/oswald-latin-600-normal-plFmSr5g.woff2","icons/apple-touch-icon.png","icons/favicon.svg","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","index.html","manifest.webmanifest"];
+var CACHE = 'zal-v8-98aa73e677';
+var FILES = ["./","assets/index-C6rmr7g8.js","assets/index-CTqiqwSd.css","assets/oswald-cyrillic-600-normal-OIkAk3Qq.woff2","assets/oswald-latin-600-normal-plFmSr5g.woff2","icons/apple-touch-icon.png","icons/favicon.svg","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","index.html","manifest.webmanifest"];
 var SCOPE = self.registration.scope;
 
 self.addEventListener('install', function (e) {
@@ -12,10 +12,14 @@ self.addEventListener('install', function (e) {
     return c.addAll(FILES.map(function (f) { return new Request(new URL(f, SCOPE).href, { cache: 'reload' }); }));
   }).then(function () { return self.skipWaiting(); }));
 });
-self.addEventListener('activate', function (e) {
-  e.waitUntil(caches.keys().then(function (ks) {
+// старые кэши zal-v*: при активации и при каждом открытии страницы (старый воркер мог дописать свой кэш уже после чистки)
+function sweep() {
+  return caches.keys().then(function (ks) {
     return Promise.all(ks.filter(function (k) { return k !== CACHE && /^zal-v/.test(k); }).map(function (k) { return caches.delete(k); }));
-  }).then(function () { return self.clients.claim(); }));
+  });
+}
+self.addEventListener('activate', function (e) {
+  e.waitUntil(sweep().then(function () { return self.clients.claim(); }));
 });
 function fromCache(req) {
   return caches.open(CACHE).then(function (c) {
@@ -26,6 +30,7 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   if (req.mode === 'navigate') {
+    e.waitUntil(sweep());
     // страница: сначала сеть (свежая версия), но не дольше 4 секунд и не без интернета: тогда из памяти
     e.respondWith(new Promise(function (resolve) {
       var done = false;
