@@ -3,8 +3,8 @@
    а при активации удалятся старые кэши zal-v*.
    Сборка (vite.config.ts) подставляет сюда имя кэша и список файлов; имя кэша зависит от содержимого файлов, так что при любой
    правке кэш новый. Скрипт Telegram (чужой адрес) сюда не кладём: он всегда берётся из сети. */
-var CACHE = 'zal-v8-1b6c70823a';
-var FILES = ["./","assets/index-C26w97iv.css","assets/index-DZ7HSSJc.js","assets/oswald-cyrillic-600-normal-OIkAk3Qq.woff2","assets/oswald-latin-600-normal-plFmSr5g.woff2","icons/apple-touch-icon.png","icons/favicon.svg","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","index.html","manifest.webmanifest"];
+var CACHE = 'zal-v8-6ed73f2f5f';
+var FILES = ["./","assets/index-DzSqWSPT.css","assets/index-cKH_JvP4.js","assets/oswald-cyrillic-600-normal-OIkAk3Qq.woff2","assets/oswald-latin-600-normal-plFmSr5g.woff2","icons/apple-touch-icon.png","icons/favicon.svg","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","index.html","manifest.webmanifest"];
 var SCOPE = self.registration.scope;
 
 self.addEventListener('install', function (e) {
