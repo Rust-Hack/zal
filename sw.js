@@ -3,8 +3,8 @@
    а при активации удалятся старые кэши zal-v*.
    Сборка (vite.config.ts) подставляет сюда имя кэша и список файлов; имя кэша зависит от содержимого файлов, так что при любой
    правке кэш новый. Скрипт Telegram (чужой адрес) сюда не кладём: он всегда берётся из сети. */
-var CACHE = 'zal-v8-356d526952';
-var FILES = ["./","assets/index-CMCVSHsO.js","assets/index-F6zRn3uX.css","assets/oswald-cyrillic-600-normal-OIkAk3Qq.woff2","assets/oswald-latin-600-normal-plFmSr5g.woff2","bot/welcome.jpg","coach/avatar.webp","icons/apple-touch-icon.png","icons/favicon.svg","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","index.html","manifest.webmanifest","muscles/front.webp","muscles/m-abs.webp","muscles/m-arms.webp","muscles/m-back.webp","muscles/m-chest.webp","muscles/m-legs.webp","muscles/m-shoulders.webp","share/story.jpg"];
+var CACHE = 'zal-v8-d69b361608';
+var FILES = ["./","assets/index-CAVP4COI.css","assets/index-D0hiGCbw.js","assets/oswald-cyrillic-600-normal-OIkAk3Qq.woff2","assets/oswald-latin-600-normal-plFmSr5g.woff2","bot/welcome.jpg","coach/avatar.webp","icons/apple-touch-icon.png","icons/favicon.svg","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","index.html","manifest.webmanifest","muscles/front.webp","muscles/m-abs.webp","muscles/m-arms.webp","muscles/m-back.webp","muscles/m-chest.webp","muscles/m-legs.webp","muscles/m-shoulders.webp","share/story.jpg"];
 var SCOPE = self.registration.scope;
 
 self.addEventListener('install', function (e) {
